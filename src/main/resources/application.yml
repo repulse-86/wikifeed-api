@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: wikifeed
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  tomcat:
+    # Tag and title values are percent-encoded by the clients, but some
+    # characters RFC 3986 allows raw (notably ' in category names such as
+    # "Articles with 'species' microformats") are rejected by Tomcat before
+    # the request reaches Spring. Accept them instead of failing the request.
+    relaxed-query-chars:
+      - "'"
+      - "("
+      - ")"
+      - "!"
+      - "*"
+      - "["
+      - "]"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,configprops
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: WikiFeed
+    description: Wikipedia feed service
+
+wikipedia:
+  user-agent: WikiFeedApp/1.0
+  connect-timeout: 3s
+  timeout: 8s
+  rate-limit:
+    per-minute: 60
+    per-hour: 1200
+  cache:
+    pool-ttl: 10m
+    stale-ttl: 6h
+    extract-ttl: 24h
+  circuit-ttl: 60s
