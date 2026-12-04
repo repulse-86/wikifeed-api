@@ -3,6 +3,7 @@ package com.example.wikifeed.shared.cache;
 import com.example.wikifeed.shared.config.WikipediaProperties;
 import com.example.wikifeed.feed.dto.FeedItem;
 import com.example.wikifeed.article.dto.ArticleText;
+import com.example.wikifeed.feed.model.SessionQueue;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Cache;
 import org.springframework.context.annotation.Bean;
@@ -37,7 +38,7 @@ public class FeedCaches {
     }
 
     @Bean
-    public Cache<String, Object> sessionCache(WikipediaProperties properties) {
+    public Cache<String, SessionQueue> sessionCache(WikipediaProperties properties) {
         return Caffeine.newBuilder()
             .expireAfterWrite(Duration.ofHours(2))
             .build();
