@@ -129,6 +129,19 @@ class WikipediaClientTest {
     }
 
     @Test
+    void pagesByTitles_parsesMissingPageWithoutPageid() throws Exception {
+        mockWebServer.enqueue(new MockResponse()
+            .setBody("{\"query\":{\"pages\":{\"-1\":{\"title\":\"Missing\",\"missing\":\"\"},\"1\":{\"pageid\":1,\"title\":\"Fish\",\"extract\":\"Fish extract\",\"fullurl\":\"https://en.wikipedia.org/wiki/Fish\",\"categories\":[]}}}}")
+            .addHeader("Content-Type", "application/json"));
+
+        Map<String, MediaWikiPage> pages = client.pagesByTitles("en", List.of("Missing", "Fish"));
+
+        assertThat(pages).hasSize(2);
+        assertThat(pages.get("1").title()).isEqualTo("Fish");
+        assertThat(pages.get("-1").pageid()).isNull();
+    }
+
+    @Test
     void fullExtract_returnsArticleTextOn200() throws Exception {
         mockWebServer.enqueue(new MockResponse()
             .setBody("{\"query\":{\"pages\":{\"1\":{\"pageid\":1,\"title\":\"Fish\",\"extract\":\"Fish are aquatic animals.\"}}}}")

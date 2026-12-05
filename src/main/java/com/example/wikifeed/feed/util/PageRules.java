@@ -36,7 +36,7 @@ public class PageRules {
         if (page == null) {
             return false;
         }
-        if (page.pageid() <= 0) {
+        if (page.pageid() == null || page.pageid() <= 0) {
             return false;
         }
         if (page.missing() != null) {
