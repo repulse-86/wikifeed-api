@@ -1,0 +1,22 @@
+# artifacts
+target/
+*.jar
+*.war
+
+.git
+.gitignore
+.gitattributes
+
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+.kilo/
+docs/
+*.md
+
+.DS_Store
+Thumbs.db
