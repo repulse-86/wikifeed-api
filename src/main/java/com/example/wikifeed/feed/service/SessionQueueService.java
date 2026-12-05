@@ -119,7 +119,7 @@ public class SessionQueueService {
             lang,
             tags,
             needed,
-            false
+            true
         );
         Set<Long> seenIds = new HashSet<>(sq.getSeen());
         for (FeedItem item : poolItems) {
@@ -141,8 +141,9 @@ public class SessionQueueService {
         int limit = Math.min(500, needed * 2);
         List<String> titles = new ArrayList<>();
         Map<String, String> titleToTag = new HashMap<>();
+        boolean filtered = tags != null && !tags.isEmpty();
 
-        if (tags == null || tags.isEmpty()) {
+        if (!filtered) {
             titles.addAll(wikipediaClient.randomPages(lang, limit));
         } else {
             for (String tag : tags) {
@@ -160,11 +161,32 @@ public class SessionQueueService {
             Collections.shuffle(titles);
         }
 
-        if (titles.isEmpty()) return;
-
-        int batchSize = 20;
         Set<Long> seenIds = new HashSet<>(sq.getSeen());
         List<FeedItem> added = new ArrayList<>();
+        collectItems(titles, lang, titleToTag, seenIds, added);
+
+        if (filtered && added.isEmpty()) {
+            collectItems(
+                wikipediaClient.randomPages(lang, limit),
+                lang,
+                titleToTag,
+                seenIds,
+                added
+            );
+        }
+
+        Collections.shuffle(added);
+        sq.getQueue().addAll(added);
+    }
+
+    private void collectItems(
+        List<String> titles,
+        String lang,
+        Map<String, String> titleToTag,
+        Set<Long> seenIds,
+        List<FeedItem> target
+    ) {
+        int batchSize = 20;
         for (int i = 0; i < titles.size(); i += batchSize) {
             List<String> batch = titles.subList(i, Math.min(i + batchSize, titles.size()));
             var pages = wikipediaClient.pagesByTitles(lang, batch);
@@ -173,13 +195,10 @@ public class SessionQueueService {
                 if (seenIds.contains(page.pageid())) continue;
                 FeedItem item = feedMapper.map(page, titleToTag.get(page.title()));
                 if (item != null) {
-                    added.add(item);
+                    target.add(item);
                     seenIds.add(page.pageid());
                 }
             }
         }
-
-        Collections.shuffle(added);
-        sq.getQueue().addAll(added);
     }
 }

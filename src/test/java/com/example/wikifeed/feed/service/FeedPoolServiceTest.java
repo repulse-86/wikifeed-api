@@ -68,7 +68,7 @@ class FeedPoolServiceTest {
 
         assertThat(result).isEmpty();
         // Twice the pool size, so PageRules drops cannot leave the pool short.
-        verify(wikipediaClient).randomPages("en", 80);
+        verify(wikipediaClient).randomPages("en", 200);
     }
 
     @Test

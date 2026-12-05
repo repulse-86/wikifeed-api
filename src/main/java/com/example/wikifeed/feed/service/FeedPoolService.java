@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FeedPoolService {
 
-    private static final int MAX_POOL_SIZE = 40;
+    private static final int MAX_POOL_SIZE = 100;
     private static final int BATCH_SIZE = 20;
 
     private static final int CANDIDATE_FACTOR = 2;

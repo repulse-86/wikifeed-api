@@ -21,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -178,6 +179,45 @@ class SessionQueueServiceTest {
         }
 
         assertThat(allIds).hasSize((int) allIds.stream().distinct().count());
+    }
+
+    @Test
+    void getNextChunk_fallsBackToRandomPagesWhenCategoryIsExhausted() {
+        when(feedPoolService.getFeed(
+            ArgumentMatchers.anyString(),
+            ArgumentMatchers.anyList(),
+            ArgumentMatchers.anyInt(),
+            ArgumentMatchers.anyBoolean())).thenReturn(List.of());
+        when(wikipediaClient.categoryMembers(
+            ArgumentMatchers.anyString(),
+            ArgumentMatchers.anyString(),
+            ArgumentMatchers.anyInt())).thenReturn(List.of());
+        when(wikipediaClient.randomPages(
+            ArgumentMatchers.anyString(),
+            ArgumentMatchers.anyInt())).thenReturn(List.of("Fresh"));
+
+        MediaWikiPage page = new MediaWikiPage(
+            42L,
+            "Fresh",
+            "Fresh extract that is long enough to be a usable feed item in the WikiFeed test suite and pass the page rules.",
+            "https://en.wikipedia.org/wiki/Fresh",
+            null,
+            List.of(),
+            null
+        );
+        when(wikipediaClient.pagesByTitles(
+            ArgumentMatchers.anyString(),
+            ArgumentMatchers.anyList())).thenReturn(Map.of("42", page));
+        FeedItem item = FeedMapper.map(page, null);
+
+        List<FeedItem> result = service.getNextChunk(
+            "en",
+            List.of("Tiny Category"),
+            "session-1",
+            5
+        );
+
+        assertThat(result).containsExactly(item);
     }
 
     @Test
