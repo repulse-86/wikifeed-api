@@ -18,7 +18,7 @@ import java.time.Duration;
 public class WikipediaProperties {
 
     @NotBlank
-    private String userAgent = "WikiFeedApp/1.0";
+    private String userAgent = "WikiFeed/1.0 (https://wikifeed-api.onrender.com)";
 
     @NotNull
     private Duration connectTimeout = Duration.ofSeconds(3);

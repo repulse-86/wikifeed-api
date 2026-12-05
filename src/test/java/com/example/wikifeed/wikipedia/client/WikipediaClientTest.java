@@ -33,7 +33,7 @@ class WikipediaClientTest {
         mockWebServer = new MockWebServer();
         mockWebServer.start();
         WikipediaProperties properties = new WikipediaProperties();
-        properties.setUserAgent("WikiFeedApp/1.0");
+        properties.setUserAgent("WikiFeed/1.0 (https://wikifeed-api.onrender.com)");
         properties.setConnectTimeout(Duration.ofSeconds(3));
         properties.setTimeout(Duration.ofSeconds(8));
         cooldownStore = new CooldownStore(new WikipediaMetrics(new SimpleMeterRegistry()));

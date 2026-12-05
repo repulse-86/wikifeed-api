@@ -39,7 +39,7 @@ info:
     description: Wikipedia feed service
 
 wikipedia:
-  user-agent: WikiFeedApp/1.0
+  user-agent: WikiFeed/1.0 (https://wikifeed-api.onrender.com)
   connect-timeout: 3s
   timeout: 8s
   rate-limit:
