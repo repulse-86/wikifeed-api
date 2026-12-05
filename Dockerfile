@@ -1,4 +1,11 @@
-FROM maven:3.9-eclipse-temurin-21 AS builder
+# Maven distribution only (no JDK used from this stage)
+FROM maven:3.9-eclipse-temurin-21 AS maven-dist
+
+# Real JDK 27 builder
+FROM eclipse-temurin:27-jdk-alpine AS builder
+COPY --from=maven-dist /usr/share/maven /usr/share/maven
+ENV MAVEN_HOME=/usr/share/maven
+ENV PATH=$MAVEN_HOME/bin:$PATH
 WORKDIR /app
 COPY pom.xml .
 COPY src ./src
