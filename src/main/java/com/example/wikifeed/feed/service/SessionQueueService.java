@@ -164,6 +164,7 @@ public class SessionQueueService {
 
         int batchSize = 20;
         Set<Long> seenIds = new HashSet<>(sq.getSeen());
+        List<FeedItem> added = new ArrayList<>();
         for (int i = 0; i < titles.size(); i += batchSize) {
             List<String> batch = titles.subList(i, Math.min(i + batchSize, titles.size()));
             var pages = wikipediaClient.pagesByTitles(lang, batch);
@@ -172,10 +173,13 @@ public class SessionQueueService {
                 if (seenIds.contains(page.pageid())) continue;
                 FeedItem item = feedMapper.map(page, titleToTag.get(page.title()));
                 if (item != null) {
-                    sq.getQueue().add(item);
+                    added.add(item);
                     seenIds.add(page.pageid());
                 }
             }
         }
+
+        Collections.shuffle(added);
+        sq.getQueue().addAll(added);
     }
 }

@@ -131,6 +131,8 @@ public class FeedPoolService {
             }
         }
 
+        Collections.shuffle(items);
+
         if (items.size() > MAX_POOL_SIZE) {
             items = new ArrayList<>(items.subList(0, MAX_POOL_SIZE));
         }
