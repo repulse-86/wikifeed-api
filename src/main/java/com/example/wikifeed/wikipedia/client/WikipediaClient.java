@@ -21,6 +21,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -32,6 +33,10 @@ public class WikipediaClient {
     private static final long RETRY_DELAY_MS = 200;
 
     private static final int MAX_EXTRACTS = 20;
+
+    private static final int CATEGORY_SAMPLES = 3;
+
+    private static final String SORT_KEY_PREFIXES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     private final RestClient restClient;
     private final WikipediaProperties properties;
@@ -62,17 +67,59 @@ public class WikipediaClient {
         String tag,
         int limit
     ) {
+        return categoryMembers(lang, tag, limit, null);
+    }
+
+    public List<String> sampleCategoryMembers(
+        String lang,
+        String tag,
+        int limit
+    ) {
+        int perSample = Math.max(1, limit / CATEGORY_SAMPLES);
+        List<String> titles = new ArrayList<>();
+        for (char prefix : randomSortKeyPrefixes()) {
+            titles.addAll(categoryMembers(
+                lang,
+                tag,
+                perSample,
+                String.valueOf(prefix)
+            ));
+        }
+        if (titles.isEmpty()) {
+            return categoryMembers(lang, tag, limit);
+        }
+        return titles;
+    }
+
+    private List<Character> randomSortKeyPrefixes() {
+        List<Character> prefixes = new ArrayList<>();
+        for (int i = 0; i < SORT_KEY_PREFIXES.length(); i++) {
+            prefixes.add(SORT_KEY_PREFIXES.charAt(i));
+        }
+        Collections.shuffle(prefixes);
+        return prefixes.subList(0, CATEGORY_SAMPLES);
+    }
+
+    private List<String> categoryMembers(
+        String lang,
+        String tag,
+        int limit,
+        String sortKeyPrefix
+    ) {
         if (cooldownStore.isCoolingDown(lang)) {
             return List.of();
         }
-        String url = UriComponentsBuilder.fromUriString(baseUrl(lang))
+        var builder = UriComponentsBuilder.fromUriString(baseUrl(lang))
             .queryParam("action", "query")
             .queryParam("format", "json")
             .queryParam("list", "categorymembers")
             .queryParam("cmtitle", "Category:" + tag)
             .queryParam("cmtype", "page")
-            .queryParam("cmlimit", String.valueOf(limit))
-            .build().toUriString();
+            .queryParam("cmlimit", String.valueOf(limit));
+        if (sortKeyPrefix != null && !sortKeyPrefix.isBlank()) {
+            builder.queryParam("cmstartsortkeyprefix", sortKeyPrefix);
+        }
+        String url = builder.build().toUriString();
 
         UpstreamOutcome outcome = fetchWithRetry(url, lang);
         if (!outcome.isSuccess()) {

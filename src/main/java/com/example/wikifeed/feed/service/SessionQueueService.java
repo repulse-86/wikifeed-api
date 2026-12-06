@@ -148,7 +148,7 @@ public class SessionQueueService {
         } else {
             for (String tag : tags) {
                 if (tag == null || tag.isBlank()) continue;
-                for (String title : wikipediaClient.categoryMembers(
+                for (String title : wikipediaClient.sampleCategoryMembers(
                     lang,
                     tag,
                     limit

@@ -155,7 +155,7 @@ public class FeedPoolService {
                 CompletableFuture<List<String>> future = CompletableFuture.supplyAsync(
                     () -> {
                         try {
-                            return wikipediaClient.categoryMembers(
+                            return wikipediaClient.sampleCategoryMembers(
                                 lang,
                                 tag,
                                 limitPerTag

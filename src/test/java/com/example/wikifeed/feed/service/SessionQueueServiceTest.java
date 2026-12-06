@@ -188,7 +188,7 @@ class SessionQueueServiceTest {
             ArgumentMatchers.anyList(),
             ArgumentMatchers.anyInt(),
             ArgumentMatchers.anyBoolean())).thenReturn(List.of());
-        when(wikipediaClient.categoryMembers(
+        when(wikipediaClient.sampleCategoryMembers(
             ArgumentMatchers.anyString(),
             ArgumentMatchers.anyString(),
             ArgumentMatchers.anyInt())).thenReturn(List.of());
